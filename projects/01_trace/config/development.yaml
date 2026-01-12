@@ -1,0 +1,108 @@
+# Development environment configuration
+
+app:
+  name: "TRACE Engine - Development"
+  version: "1.0.0"
+  environment: "development"
+  debug: true
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 2
+  reload: true
+  log_level: "debug"
+
+api:
+  prefix: "/api/v1"
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+    - "http://localhost:8000"
+
+database:
+  type: "postgresql"
+  host: "localhost"
+  port: 5432
+  name: "trace_dev"
+  user: "trace_dev_user"
+  password: "dev_password"
+  pool_size: 5
+  echo: true
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 1
+  password: null
+
+llm:
+  model: "gpt-4-turbo-preview"
+  temperature: 0.1
+  max_tokens: 2000
+  max_retries: 3
+
+risk:
+  thresholds:
+    critical: 0.8
+    high: 0.6
+    medium: 0.4
+    low: 0.2
+  limits:
+    daily: 10000.0
+    weekly: 50000.0
+    monthly: 200000.0
+
+compliance:
+  aml_enabled: true
+  kyc_enabled: true
+  sanctions_check_enabled: true
+  pep_check_enabled: true
+
+logging:
+  level: "DEBUG"
+  format: "json"
+  to_file: true
+  directory: "logs"
+  max_size_mb: 100
+  backup_count: 5
+
+monitoring:
+  metrics_enabled: true
+  health_check_interval: 30
+  alerting_enabled: false
+
+cache:
+  default_ttl: 300
+  max_size: 10000
+
+workflow:
+  max_workers: 4
+  timeout_seconds: 30
+  max_retries: 3
+
+features:
+  enable_experimental: true
+  enable_ml_models: false
+  enable_realtime_analytics: true
+
+external_apis:
+  risk_service:
+    url: "https://api.riskservice.example.com"
+    timeout: 10
+    retries: 3
+  
+  sanctions_service:
+    url: "https://api.sanctions.example.com"
+    timeout: 10
+    retries: 3
+  
+  compliance_service:
+    url: "https://api.compliance.example.com"
+    timeout: 10
+    retries: 3
+
+testing:
+  mock_external_calls: true
+  use_test_data: true
+  seed_data: true

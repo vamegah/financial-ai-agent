@@ -1,0 +1,386 @@
+# Monitoring Configuration
+monitoring:
+  # Metrics collection
+  metrics:
+    collection_interval_seconds: 60
+    retention_days: 30
+    
+    # System metrics
+    system:
+      cpu:
+        enabled: true
+        collection_interval: 10
+      
+      memory:
+        enabled: true
+        collection_interval: 10
+      
+      disk:
+        enabled: true
+        collection_interval: 30
+      
+      network:
+        enabled: true
+        collection_interval: 30
+    
+    # Application metrics
+    application:
+      throughput:
+        enabled: true
+        collection_interval: 10
+      
+      latency:
+        enabled: true
+        collection_interval: 10
+      
+      error_rate:
+        enabled: true
+        collection_interval: 10
+      
+      queue_size:
+        enabled: true
+        collection_interval: 5
+    
+    # Business metrics
+    business:
+      messages_processed:
+        enabled: true
+        collection_interval: 60
+      
+      fraud_cases:
+        enabled: true
+        collection_interval: 60
+      
+      sanctions_hits:
+        enabled: true
+        collection_interval: 60
+      
+      compliance_violations:
+        enabled: true
+        collection_interval: 60
+  
+  # Alerting
+  alerting:
+    enabled: true
+    
+    # Alert channels
+    channels:
+      email:
+        enabled: true
+        smtp_host: "smtp.gmail.com"
+        smtp_port: 587
+        smtp_username: "${SMTP_USERNAME}"
+        smtp_password: "${SMTP_PASSWORD}"
+        from_address: "alerts@swiftguard.com"
+        recipients:
+          - "operations@bank.com"
+          - "compliance@bank.com"
+      
+      slack:
+        enabled: true
+        webhook_url: "${SLACK_WEBHOOK_URL}"
+        channel: "#alerts"
+        username: "SWIFTGuard Alerts"
+        icon_emoji: ":warning:"
+      
+      sms:
+        enabled: false
+        provider: "twilio"
+        account_sid: "${TWILIO_ACCOUNT_SID}"
+        auth_token: "${TWILIO_AUTH_TOKEN}"
+        from_number: "${TWILIO_FROM_NUMBER}"
+        recipients:
+          - "+1234567890"
+      
+      webhook:
+        enabled: true
+        endpoints:
+          - url: "https://internal-monitoring.com/webhook"
+            secret: "${WEBHOOK_SECRET}"
+    
+    # Alert rules
+    rules:
+      - id: "high_fraud_score"
+        name: "High Fraud Score Detected"
+        description: "Transaction fraud score exceeds threshold"
+        condition: "fraud_score > 0.8"
+        severity: "HIGH"
+        channels: ["email", "slack"]
+        cooldown_minutes: 5
+        enabled: true
+      
+      - id: "sanctions_match"
+        name: "Sanctions List Match"
+        description: "Party matches sanctions list"
+        condition: "sanctions_matches > 0"
+        severity: "CRITICAL"
+        channels: ["email", "slack", "sms"]
+        cooldown_minutes: 1
+        enabled: true
+      
+      - id: "high_processing_time"
+        name: "High Processing Time"
+        description: "Message processing time exceeds threshold"
+        condition: "processing_time_seconds > 10"
+        severity: "MEDIUM"
+        channels: ["slack"]
+        cooldown_minutes: 15
+        enabled: true
+      
+      - id: "high_error_rate"
+        name: "High Error Rate"
+        description: "System error rate exceeds threshold"
+        condition: "error_rate_percent > 5"
+        severity: "HIGH"
+        channels: ["email", "slack"]
+        cooldown_minutes: 10
+        enabled: true
+      
+      - id: "queue_backlog"
+        name: "Queue Backlog Detected"
+        description: "Processing queue size exceeds threshold"
+        condition: "queue_size > 1000"
+        severity: "MEDIUM"
+        channels: ["slack"]
+        cooldown_minutes: 5
+        enabled: true
+      
+      - id: "system_memory_high"
+        name: "High Memory Usage"
+        description: "System memory usage exceeds threshold"
+        condition: "memory_percent > 80"
+        severity: "MEDIUM"
+        channels: ["slack"]
+        cooldown_minutes: 5
+        enabled: true
+      
+      - id: "system_cpu_high"
+        name: "High CPU Usage"
+        description: "System CPU usage exceeds threshold"
+        condition: "cpu_percent > 80"
+        severity: "MEDIUM"
+        channels: ["slack"]
+        cooldown_minutes: 5
+        enabled: true
+      
+      - id: "agent_unavailable"
+        name: "Agent Unavailable"
+        description: "AI agent is not responding"
+        condition: "agent_status != 'healthy'"
+        severity: "HIGH"
+        channels: ["email", "slack"]
+        cooldown_minutes: 1
+        enabled: true
+  
+  # Logging
+  logging:
+    level: "INFO"
+    format: "json"
+    
+    # Log destinations
+    destinations:
+      console:
+        enabled: true
+        level: "INFO"
+      
+      file:
+        enabled: true
+        path: "/var/log/swiftguard/app.log"
+        level: "INFO"
+        max_size_mb: 100
+        backup_count: 10
+        rotation: "daily"
+      
+      syslog:
+        enabled: false
+        address: "localhost:514"
+        facility: "local0"
+        level: "WARNING"
+      
+      elasticsearch:
+        enabled: true
+        hosts: ["http://localhost:9200"]
+        index: "swiftguard-logs"
+        level: "INFO"
+    
+    # Structured logging fields
+    fields:
+      application: "swiftguard"
+      environment: "${ENVIRONMENT}"
+      version: "${VERSION}"
+      component: "${COMPONENT}"
+    
+    # Log sampling for high-volume logs
+    sampling:
+      enabled: true
+      rate: 0.1  # 10% of logs
+      for_levels: ["DEBUG", "INFO"]
+  
+  # Tracing
+  tracing:
+    enabled: true
+    provider: "jaeger"
+    
+    jaeger:
+      host: "localhost"
+      port: 6831
+      sampler_type: "const"
+      sampler_param: 1
+    
+    # Trace context propagation
+    propagation:
+      enabled: true
+      headers:
+        - "traceparent"
+        - "tracestate"
+        - "baggage"
+    
+    # Span attributes
+    attributes:
+      service.name: "swiftguard"
+      service.version: "${VERSION}"
+      deployment.environment: "${ENVIRONMENT}"
+    
+    # Sampling configuration
+    sampling:
+      probability: 0.1  # Sample 10% of traces
+    
+    # Export configuration
+    export:
+      batch_size: 512
+      export_timeout_millis: 30000
+      max_export_batch_size: 512
+      schedule_delay_millis: 5000
+  
+  # Dashboard configuration
+  dashboard:
+    refresh_interval_seconds: 30
+    
+    # Widget configurations
+    widgets:
+      - type: "system_metrics"
+        title: "System Metrics"
+        position: [0, 0]
+        size: [6, 4]
+        metrics:
+          - "cpu_percent"
+          - "memory_percent"
+          - "disk_usage_percent"
+      
+      - type: "throughput"
+        title: "Message Throughput"
+        position: [6, 0]
+        size: [6, 4]
+        metrics:
+          - "messages_processed"
+          - "processing_time"
+      
+      - type: "agent_performance"
+        title: "Agent Performance"
+        position: [0, 4]
+        size: [8, 4]
+        agents: ["validation", "fraud", "sanctions", "compliance"]
+      
+      - type: "alerts"
+        title: "Recent Alerts"
+        position: [8, 4]
+        size: [4, 4]
+        limit: 10
+        severity_filter: ["CRITICAL", "HIGH"]
+      
+      - type: "workflow_status"
+        title: "Workflow Status"
+        position: [0, 8]
+        size: [12, 4]
+        workflows: ["prompt_chaining", "routing", "parallelization", "orchestrator_workers"]
+  
+  # Performance monitoring
+  performance:
+    # Slow query monitoring
+    slow_queries:
+      enabled: true
+      threshold_ms: 1000
+      log_level: "WARNING"
+    
+    # Memory leak detection
+    memory_leak_detection:
+      enabled: true
+      check_interval_minutes: 5
+      growth_threshold_percent: 10
+    
+    # Connection pool monitoring
+    connection_pools:
+      enabled: true
+      databases:
+        - name: "main"
+          max_connections: 100
+          warning_threshold_percent: 80
+        
+        - name: "redis"
+          max_connections: 50
+          warning_threshold_percent: 80
+    
+    # External service monitoring
+    external_services:
+      - name: "OpenAI API"
+        endpoint: "https://api.openai.com/v1/models"
+        check_interval_seconds: 60
+        timeout_seconds: 10
+        expected_status: 200
+      
+      - name: "Sanctions API"
+        endpoint: "${SANCTIONS_API_URL}/health"
+        check_interval_seconds: 30
+        timeout_seconds: 5
+        expected_status: 200
+      
+      - name: "Banking API"
+        endpoint: "${BANKING_API_URL}/health"
+        check_interval_seconds: 30
+        timeout_seconds: 5
+        expected_status: 200
+  
+  # Compliance monitoring
+  compliance_monitoring:
+    audit_logging:
+      enabled: true
+      events:
+        - "transaction_processed"
+        - "fraud_detected"
+        - "sanctions_hit"
+        - "compliance_violation"
+        - "workflow_executed"
+        - "agent_decision"
+      
+      retention_days: 365
+    
+    regulatory_reporting:
+      enabled: true
+      reports:
+        - type: "CTR"
+          threshold: 10000.00
+          format: "FinCEN 104"
+          frequency: "daily"
+        
+        - type: "SAR"
+          threshold: 5000.00
+          format: "FinCEN 111"
+          frequency: "as_needed"
+        
+        - type: "OFAC"
+          threshold: 0.00
+          format: "OFAC Reporting"
+          frequency: "immediate"
+    
+    data_retention:
+      transaction_data:
+        retention_days: 365
+        archive_after_days: 90
+        
+      audit_logs:
+        retention_days: 1825  # 5 years
+        archive_after_days: 365
+        
+      agent_decisions:
+        retention_days: 730  # 2 years
+        archive_after_days: 180

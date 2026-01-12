@@ -1,0 +1,66 @@
+# config/agent_config.yaml
+agents:
+  fintool_analyst:
+    name: "FinTool Analyst"
+    role: "Senior Financial Analyst"
+    description: "Comprehensive financial analysis and advisory agent"
+    model: "gpt-4-turbo-preview"
+    temperature: 0.1
+    max_iterations: 10
+    tools:
+      - "get_stock_data"
+      - "get_financial_statements"
+      - "calculate_financial_ratios"
+      - "analyze_portfolio"
+      - "assess_risk"
+      - "search_financial_news"
+      - "query_knowledge_base"
+    
+  market_analyst:
+    name: "Market Analyst"
+    role: "Market Research Specialist"
+    model: "gpt-4"
+    temperature: 0.2
+    
+  portfolio_analyst:
+    name: "Portfolio Analyst"
+    role: "Portfolio Management Expert"
+    model: "gpt-4"
+    temperature: 0.1
+    
+  risk_analyst:
+    name: "Risk Analyst"
+    role: "Risk Management Specialist"
+    model: "gpt-4"
+    temperature: 0.0
+    
+  research_analyst:
+    name: "Research Analyst"
+    role: "Financial Research Expert"
+    model: "gpt-4"
+    temperature: 0.3
+
+workflows:
+  financial_analysis:
+    - "market_analyst"
+    - "risk_analyst"
+    - "fintool_analyst"
+  
+  portfolio_review:
+    - "portfolio_analyst"
+    - "risk_analyst"
+    - "fintool_analyst"
+  
+  investment_research:
+    - "research_analyst"
+    - "market_analyst"
+    - "fintool_analyst"
+
+memory:
+  short_term:
+    max_turns: 20
+    summary_frequency: 5
+  long_term:
+    storage_backend: "postgresql"
+    embedding_model: "text-embedding-3-small"
+    retrieval_top_k: 5

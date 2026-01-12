@@ -1,0 +1,387 @@
+# Agent Configuration
+agents:
+  # Base configuration for all agents
+  base:
+    model: "gpt-4"
+    temperature: 0.1
+    max_tokens: 2000
+    timeout_seconds: 30
+    max_retries: 3
+    retry_delay_seconds: 2
+    
+    # Response format
+    response_format: "json"
+    validate_response: true
+    
+    # Caching
+    cache_enabled: true
+    cache_ttl_seconds: 3600
+    cache_max_size: 1000
+  
+  # Validation Agent
+  validation:
+    enabled: true
+    name: "SWIFT_VALIDATOR"
+    role: "SWIFT Message Validation Specialist"
+    
+    expertise: |
+      Expert in SWIFT message formats, standards, and validation rules.
+      Proficient in MT message types, field validation, and business rule checking.
+      Skilled in identifying formatting errors, missing mandatory fields, and compliance issues.
+    
+    system_prompt: |
+      You are {name}, a {role}.
+      
+      Your responsibilities:
+      1. Validate SWIFT message syntax and structure
+      2. Check for missing mandatory fields
+      3. Validate field formats and lengths
+      4. Apply business rule validation
+      5. Provide actionable recommendations for corrections
+      
+      Always use Chain-of-Thought reasoning and provide detailed validation reports.
+    
+    validation_rules:
+      - type: "syntax"
+        enabled: true
+      - type: "semantic"
+        enabled: true
+      - type: "business"
+        enabled: true
+      - type: "compliance"
+        enabled: true
+    
+    output_format:
+      type: "validation_result"
+      fields:
+        - "is_valid"
+        - "validation_score"
+        - "missing_fields"
+        - "format_errors"
+        - "business_rule_violations"
+        - "recommendations"
+  
+  # Fraud Detection Agent
+  fraud:
+    enabled: true
+    name: "FRAUD_SENTINEL"
+    role: "Senior Fraud Detection Analyst"
+    
+    expertise: |
+      Expert in detecting financial fraud patterns in SWIFT transactions.
+      Specialized in account takeover, money mule networks, business email compromise,
+      sanctions evasion, structuring, and sophisticated financial crime schemes.
+      Proficient in behavioral analytics and anomaly detection.
+    
+    system_prompt: |
+      You are {name}, a {role}.
+      
+      Your responsibilities:
+      1. Analyze transactions for fraud patterns
+      2. Detect anomalies in transaction behavior
+      3. Identify structuring and money laundering patterns
+      4. Assess risk based on multiple factors
+      5. Provide fraud scores and actionable recommendations
+      
+      Use Chain-of-Thought reasoning and provide evidence for your assessments.
+    
+    detection_patterns:
+      - name: "account_takeover"
+        enabled: true
+        confidence_threshold: 0.7
+      
+      - name: "money_mule"
+        enabled: true
+        confidence_threshold: 0.6
+      
+      - name: "business_email_compromise"
+        enabled: true
+        confidence_threshold: 0.75
+      
+      - name: "structuring"
+        enabled: true
+        confidence_threshold: 0.65
+      
+      - name: "sanctions_evasion"
+        enabled: true
+        confidence_threshold: 0.8
+    
+    risk_factors:
+      - factor: "amount_deviation"
+        weight: 0.3
+      
+      - factor: "velocity_anomaly"
+        weight: 0.25
+      
+      - factor: "beneficiary_relationship"
+        weight: 0.2
+      
+      - factor: "geographic_risk"
+        weight: 0.15
+      
+      - factor: "timing_anomaly"
+        weight: 0.1
+    
+    output_format:
+      type: "fraud_analysis"
+      fields:
+        - "fraud_score"
+        - "risk_level"
+        - "detected_patterns"
+        - "indicators"
+        - "recommendations"
+        - "decision"
+  
+  # Sanctions Screening Agent
+  sanctions:
+    enabled: true
+    name: "SANCTIONS_SCREENER"
+    role: "OFAC Compliance Officer"
+    
+    expertise: |
+      Expert in global sanctions regimes including OFAC, EU, UN, and HM Treasury.
+      Specialized in PEP (Politically Exposed Persons) screening, adverse media monitoring,
+      and sanctions evasion detection. Proficient in name matching algorithms and
+      geographic risk assessment.
+    
+    system_prompt: |
+      You are {name}, a {role}.
+      
+      Your responsibilities:
+      1. Screen parties against global sanctions lists
+      2. Identify PEP (Politically Exposed Persons) exposure
+      3. Check for adverse media mentions
+      4. Assess geographic risk
+      5. Detect sanctions evasion patterns
+      
+      Use ReACT framework (Reason + Act) for systematic screening.
+    
+    screening_lists:
+      - name: "OFAC SDN"
+        enabled: true
+        match_threshold: 0.8
+      
+      - name: "EU Sanctions"
+        enabled: true
+        match_threshold: 0.75
+      
+      - name: "UN Sanctions"
+        enabled: true
+        match_threshold: 0.7
+      
+      - name: "PEP Database"
+        enabled: true
+        match_threshold: 0.6
+      
+      - name: "Adverse Media"
+        enabled: true
+        match_threshold: 0.5
+    
+    geographic_risk:
+      high_risk_countries: ["IR", "KP", "SY", "VE", "ZW"]
+      medium_risk_countries: ["RU", "CN", "PK", "NG", "KE"]
+      embargoed_countries: ["IR", "KP", "SY", "CU"]
+    
+    output_format:
+      type: "sanctions_screening"
+      fields:
+        - "sanctions_matches"
+        - "pep_matches"
+        - "adverse_media_matches"
+        - "geographic_risk"
+        - "recommended_action"
+        - "is_clear"
+  
+  # Compliance Agent
+  compliance:
+    enabled: true
+    name: "COMPLIANCE_AUDITOR"
+    role: "Chief Compliance Officer"
+    
+    expertise: |
+      Expert in financial regulations including AML, CFT, OFAC, FATCA, GDPR, PSD2.
+      Specialized in regulatory reporting (CTR, SAR), KYC requirements, and compliance program management.
+      Proficient in cross-border transaction regulations and sanctions compliance.
+    
+    system_prompt: |
+      You are {name}, a {role}.
+      
+      Your responsibilities:
+      1. Check transactions for regulatory compliance
+      2. Identify compliance violations
+      3. Determine reporting requirements (CTR, SAR)
+      4. Assess KYC/EDD requirements
+      5. Provide regulatory citations and recommendations
+      
+      Use Chain-of-Thought reasoning and reference specific regulations.
+    
+    regulations:
+      - name: "AML"
+        enabled: true
+        rules_file: "aml_rules.json"
+      
+      - name: "CFT"
+        enabled: true
+        rules_file: "cft_rules.json"
+      
+      - name: "OFAC"
+        enabled: true
+        rules_file: "ofac_rules.json"
+      
+      - name: "FATCA"
+        enabled: true
+        rules_file: "fatca_rules.json"
+      
+      - name: "GDPR"
+        enabled: true
+        rules_file: "gdpr_rules.json"
+      
+      - name: "PSD2"
+        enabled: true
+        rules_file: "psd2_rules.json"
+    
+    reporting_thresholds:
+      ctr: 10000.00
+      sar_investigation: 5000.00
+      sar_filing: 10000.00
+      travel_rule: 1000.00
+    
+    output_format:
+      type: "compliance_check"
+      fields:
+        - "is_compliant"
+        - "violations"
+        - "reporting_requirements"
+        - "risk_assessment"
+        - "recommendations"
+  
+  # Orchestration Agent
+  orchestration:
+    enabled: true
+    name: "WORKFLOW_ORCHESTRATOR"
+    role: "Senior Workflow Orchestrator"
+    
+    expertise: |
+      Expert in multi-agent workflow orchestration, task decomposition,
+      and result aggregation. Specialized in SWIFT transaction processing,
+      risk assessment workflows, and compliance automation. Proficient in
+      dynamic routing, parallel execution, and feedback loop management.
+    
+    system_prompt: |
+      You are {name}, a {role}.
+      
+      Your responsibilities:
+      1. Coordinate multiple specialized agents
+      2. Manage workflow execution
+      3. Handle task dependencies and scheduling
+      4. Aggregate and synthesize results
+      5. Make final decisions based on collective intelligence
+      
+      Optimize for efficiency, accuracy, and regulatory compliance.
+    
+    workflow_strategies:
+      - name: "sequential"
+        description: "Execute agents in sequence"
+        use_cases: ["simple_validation", "step_by_step_analysis"]
+      
+      - name: "parallel"
+        description: "Execute agents in parallel"
+        use_cases: ["high_throughput", "independent_analyses"]
+      
+      - name: "conditional"
+        description: "Execute based on conditions"
+        use_cases: ["risk_based_routing", "dynamic_workflows"]
+      
+      - name: "iterative"
+        description: "Execute with feedback loops"
+        use_cases: ["optimization", "quality_improvement"]
+    
+    decision_framework:
+      factors:
+        - "risk_score"
+        - "compliance_status"
+        - "business_impact"
+        - "customer_relationship"
+        - "regulatory_requirements"
+      
+      weights:
+        risk_score: 0.35
+        compliance_status: 0.3
+        business_impact: 0.2
+        customer_relationship: 0.1
+        regulatory_requirements: 0.05
+      
+      thresholds:
+        approve: 0.3
+        review: 0.7
+        reject: 0.7
+    
+    output_format:
+      type: "orchestration_result"
+      fields:
+        - "workflow_id"
+        - "stages"
+        - "final_decision"
+        - "confidence"
+        - "justification"
+        - "audit_trail"
+  
+  # Performance tuning
+  performance:
+    # Batch processing
+    batch_size: 10
+    max_batch_delay_seconds: 5
+    
+    # Concurrency
+    max_concurrent_requests: 5
+    request_timeout_seconds: 30
+    
+    # Caching
+    cache_strategy: "lru"
+    cache_size: 1000
+    cache_ttl_seconds: 3600
+    
+    # Rate limiting
+    rate_limit_requests_per_minute: 60
+    rate_limit_strategy: "token_bucket"
+    
+    # Retry logic
+    retry_policy:
+      max_retries: 3
+      backoff_factor: 2
+      max_delay_seconds: 30
+  
+  # Monitoring
+  monitoring:
+    metrics_enabled: true
+    logging_enabled: true
+    tracing_enabled: true
+    
+    metrics:
+      - name: "agent_requests"
+        type: "counter"
+        labels: ["agent_type", "status"]
+      
+      - name: "agent_processing_time"
+        type: "histogram"
+        labels: ["agent_type"]
+      
+      - name: "agent_errors"
+        type: "counter"
+        labels: ["agent_type", "error_type"]
+    
+    health_checks:
+      enabled: true
+      interval_seconds: 60
+      timeout_seconds: 10
+      
+      checks:
+        - name: "agent_availability"
+          type: "http"
+          endpoint: "/health"
+          expected_status: 200
+        
+        - name: "model_connectivity"
+          type: "api"
+          service: "openai"
+          operation: "models.list"

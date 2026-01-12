@@ -1,0 +1,182 @@
+# SWIFT Configuration
+swift:
+  # Message types and their configurations
+  message_types:
+    MT103:
+      description: "Single Customer Credit Transfer"
+      mandatory_fields: ["20", "32A", "50A", "59", "71A"]
+      optional_fields: ["21", "23B", "23E", "26T", "33B", "36", "70", "71F", "71G", "72", "77B"]
+      validation_rules:
+        - field: "32A"
+          pattern: "^\d{6}[A-Z]{3}\d{1,15},\d{0,2}$"
+          description: "Value date/currency/amount"
+        - field: "71A"
+          allowed_values: ["SHA", "BEN", "OUR"]
+          description: "Details of charges"
+    
+    MT202:
+      description: "General Financial Institution Transfer"
+      mandatory_fields: ["20", "21", "32A", "53A", "56A", "57A", "58A"]
+      optional_fields: ["52A", "72"]
+      validation_rules:
+        - field: "32A"
+          pattern: "^\d{6}[A-Z]{3}\d{1,15},\d{0,2}$"
+        - field: "53A"
+          pattern: "^[A-Z0-9]{8,11}$"
+          description: "Sender's correspondent BIC"
+    
+    MT940:
+      description: "Customer Statement Message"
+      mandatory_fields: ["20", "25", "28C", "60F", "62F"]
+      optional_fields: ["61", "86", "65"]
+    
+    MT950:
+      description: "Statement Message"
+      mandatory_fields: ["20", "25", "28C", "60F", "62F"]
+      optional_fields: ["61", "86", "65"]
+  
+  # Field validation rules
+  field_validation:
+    max_lengths:
+      "20": 16   # Transaction reference
+      "21": 16   # Related reference
+      "32A": 35  # Value date/currency/amount
+      "50A": 35  # Ordering customer
+      "52A": 35  # Ordering institution
+      "53A": 35  # Sender's correspondent
+      "54A": 35  # Receiver's correspondent
+      "56A": 35  # Intermediary
+      "57A": 35  # Account with institution
+      "59": 35   # Beneficiary customer
+      "70": 140  # Remittance information
+      "71A": 3   # Details of charges
+      "72": 210  # Sender to receiver information
+    
+    patterns:
+      "20": "^[A-Z0-9]{1,16}$"
+      "21": "^[A-Z0-9]{1,16}$"
+      "32A": "^\d{6}[A-Z]{3}\d{1,15},\d{0,2}$"
+      "71A": "^(SHA|BEN|OUR)$"
+  
+  # Business rules
+  business_rules:
+    ctr_threshold: 10000.00  # Currency Transaction Report threshold
+    sar_threshold: 5000.00   # Suspicious Activity Report consideration
+    high_value_threshold: 1000000.00  # Enhanced due diligence threshold
+    
+    structuring_detection:
+      enabled: true
+      time_window_hours: 24
+      amount_threshold: 9000.00
+      max_transactions: 3
+    
+    velocity_checks:
+      enabled: true
+      time_window_days: 7
+      max_transactions: 10
+      max_amount: 50000.00
+  
+  # Risk assessment
+  risk_assessment:
+    factors:
+      amount:
+        low: 1000.00
+        medium: 10000.00
+        high: 100000.00
+        critical: 1000000.00
+      
+      countries:
+        high_risk: ["IR", "KP", "SY", "VE", "ZW", "MM", "SD", "BY", "CU"]
+        medium_risk: ["RU", "CN", "PK", "NG", "KE"]
+      
+      message_types:
+        high_risk: ["103", "202", "299"]
+        medium_risk: ["101", "210", "456"]
+        low_risk: ["940", "950", "910", "900"]
+    
+    weights:
+      amount: 0.3
+      country: 0.25
+      message_type: 0.2
+      customer_risk: 0.15
+      historical_pattern: 0.1
+  
+  # Processing configuration
+  processing:
+    batch_size: 100
+    max_retries: 3
+    retry_delay_seconds: 5
+    timeout_seconds: 30
+    
+    parallel_processing:
+      enabled: true
+      max_workers: 10
+      chunk_size: 50
+    
+    validation:
+      strict_mode: true
+      validate_syntax: true
+      validate_semantics: true
+      validate_business_rules: true
+  
+  # Compliance configuration
+  compliance:
+    regulations:
+      - name: "AML"
+        description: "Anti-Money Laundering"
+        rules_file: "aml_rules.json"
+      
+      - name: "CFT"
+        description: "Counter-Financing of Terrorism"
+        rules_file: "cft_rules.json"
+      
+      - name: "OFAC"
+        description: "Office of Foreign Assets Control"
+        rules_file: "ofac_rules.json"
+      
+      - name: "FATCA"
+        description: "Foreign Account Tax Compliance Act"
+        rules_file: "fatca_rules.json"
+      
+      - name: "GDPR"
+        description: "General Data Protection Regulation"
+        rules_file: "gdpr_rules.json"
+    
+    reporting:
+      ctr_enabled: true
+      sar_enabled: true
+      travel_rule_enabled: true
+      
+      thresholds:
+        ctr: 10000.00
+        sar_investigation: 5000.00
+        sar_filing: 10000.00
+  
+  # Monitoring and alerting
+  monitoring:
+    metrics_collection_interval_seconds: 60
+    alert_cooldown_minutes: 5
+    
+    thresholds:
+      processing_time_seconds: 5
+      error_rate_percent: 5
+      queue_size: 1000
+      memory_usage_percent: 80
+      cpu_usage_percent: 80
+    
+    alerts:
+      - type: "FRAUD_DETECTED"
+        severity: "HIGH"
+        channels: ["email", "slack", "dashboard"]
+      
+      - type: "SANCTIONS_HIT"
+        severity: "CRITICAL"
+        channels: ["email", "slack", "dashboard", "sms"]
+      
+      - type: "SYSTEM_ERROR"
+        severity: "HIGH"
+        channels: ["email", "slack", "dashboard"]
+      
+      - type: "PERFORMANCE_DEGRADATION"
+        severity: "MEDIUM"
+        channels: ["dashboard"]

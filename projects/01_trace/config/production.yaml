@@ -1,0 +1,154 @@
+# Production environment configuration
+
+app:
+  name: "TRACE Engine"
+  version: "1.0.0"
+  environment: "production"
+  debug: false
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false
+  log_level: "info"
+  timeout: 30
+  max_requests: 10000
+
+api:
+  prefix: "/api/v1"
+  cors_origins:
+    - "https://trace.example.com"
+    - "https://admin.trace.example.com"
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+    burst_limit: 100
+
+database:
+  type: "postgresql"
+  host: "${DATABASE_HOST}"
+  port: 5432
+  name: "${DATABASE_NAME}"
+  user: "${DATABASE_USER}"
+  password: "${DATABASE_PASSWORD}"
+  pool_size: 20
+  max_overflow: 40
+  pool_timeout: 30
+  pool_recycle: 3600
+  echo: false
+  ssl_mode: "require"
+
+redis:
+  host: "${REDIS_HOST}"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  db: 0
+  ssl: true
+  socket_timeout: 5
+  socket_connect_timeout: 5
+  retry_on_timeout: true
+
+llm:
+  model: "gpt-4-turbo-preview"
+  temperature: 0.1
+  max_tokens: 2000
+  max_retries: 3
+  timeout: 30
+
+risk:
+  thresholds:
+    critical: 0.8
+    high: 0.6
+    medium: 0.4
+    low: 0.2
+  limits:
+    daily: 10000.0
+    weekly: 50000.0
+    monthly: 200000.0
+  scoring:
+    fraud_weight: 0.4
+    sanctions_weight: 0.35
+    compliance_weight: 0.25
+
+compliance:
+  aml_enabled: true
+  kyc_enabled: true
+  sanctions_check_enabled: true
+  pep_check_enabled: true
+  reporting_threshold: 10000.0
+  retention_period_days: 3650
+
+logging:
+  level: "INFO"
+  format: "json"
+  to_file: true
+  directory: "/var/log/trace"
+  max_size_mb: 500
+  backup_count: 10
+  sentry_dsn: "${SENTRY_DSN}"
+
+monitoring:
+  metrics_enabled: true
+  health_check_interval: 30
+  alerting_enabled: true
+  alert_channels:
+    - "slack"
+    - "email"
+  critical_alerts:
+    - "risk_score_critical"
+    - "system_down"
+    - "database_error"
+
+security:
+  jwt_secret: "${JWT_SECRET}"
+  encryption_key: "${ENCRYPTION_KEY}"
+  api_key_rotation_days: 90
+  password_policy:
+    min_length: 12
+    require_uppercase: true
+    require_lowercase: true
+    require_numbers: true
+    require_special: true
+
+cache:
+  default_ttl: 300
+  max_size: 100000
+  redis_ttl: 3600
+
+workflow:
+  max_workers: 10
+  timeout_seconds: 60
+  max_retries: 3
+  queue_max_size: 1000
+
+external_apis:
+  risk_service:
+    url: "${RISK_API_URL}"
+    api_key: "${RISK_API_KEY}"
+    timeout: 15
+    retries: 3
+  
+  sanctions_service:
+    url: "${SANCTIONS_API_URL}"
+    api_key: "${SANCTIONS_API_KEY}"
+    timeout: 15
+    retries: 3
+  
+  compliance_service:
+    url: "${COMPLIANCE_API_URL}"
+    api_key: "${COMPLIANCE_API_KEY}"
+    timeout: 15
+    retries: 3
+
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  retention_days: 30
+  s3_bucket: "${BACKUP_S3_BUCKET}"
+
+audit:
+  enabled: true
+  retention_days: 3650
+  export_enabled: true
+  realtime_alerts: true

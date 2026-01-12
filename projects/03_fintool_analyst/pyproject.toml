@@ -1,0 +1,50 @@
+# pyproject.toml
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fintool-analyst"
+version = "1.0.0"
+description = "Advanced AI Financial Analyst Agent System"
+authors = [{name = "Financial AI Team", email = "team@fintool.ai"}]
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi==0.104.1",
+    "openai==1.54.4",
+    "pydantic==2.5.0",
+    "sqlalchemy==2.0.23",
+    "chromadb==0.4.18",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "black>=23.11.0",
+    "mypy>=1.7.0",
+    "pre-commit>=3.5.0"
+]
+api = ["uvicorn[standard]==0.24.0"]
+ml = ["sentence-transformers>=2.2.0"]
+
+[project.urls]
+"Homepage" = "https://github.com/fintool/analyst"
+"Documentation" = "https://docs.fintool.ai"
+
+[tool.black]
+line-length = 88
+target-version = ['py39']
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"

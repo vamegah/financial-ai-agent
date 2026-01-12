@@ -1,0 +1,28 @@
+# requirements.txt
+# Core Dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# LLM & AI
+openai==1.54.4
+
+# Async & HTTP
+aiohttp==3.9.0
+httpx==0.25.1
+
+# Reliability
+tenacity==8.2.3
+
+# System utilities
+psutil==5.9.6
+
+# Testing & Development
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+black==23.11.0
+isort==5.12.0
+mypy==1.7.0
+pre-commit==3.5.0
